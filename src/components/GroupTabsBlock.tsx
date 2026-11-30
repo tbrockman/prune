@@ -52,7 +52,7 @@ export function GroupTabsBlock() {
 						InputProps={{
 							inputProps: {
 								max: 100,
-								min: 0,
+								min: 1,
 							},
 
 						}}

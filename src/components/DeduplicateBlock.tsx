@@ -20,7 +20,7 @@ export function DeduplicateBlock() {
 	const dedupHint = chrome.i18n.getMessage('deduplicateHint');
 	const dedupLabel = chrome.i18n.getMessage('deduplicateLabel');
 	const closeDuplicateLabel = chrome.i18n.getMessage('closeDuplicateLabel');
-	const closeDuplicateHint = chrome.i18n.getMessage('closeDuplicateHint', ['abc.com', 'xyz.com']);
+	const closeDuplicateHint = chrome.i18n.getMessage('closeDuplicateHint');
 	const deduplicateAcrossContainersLabel = chrome.i18n.getMessage('deduplicateAcrossContainersLabel');
 	const deduplicateAcrossContainersHint = chrome.i18n.getMessage('deduplicateAcrossContainersHint');
 	const containersSupported = config.featureSupported(Features.Containers);

@@ -138,6 +138,18 @@
         "message": "préserver la sécurité des pages",
         "description": "Placeholder text for the input box to enter URLs to exempt from the tab pruning"
     },
+    "dedupeExemptPagesLabel": {
+        "message": "ne jamais fermer les doublons sur ces sites",
+        "description": "Visible label displayed above a box to enter a list of sites where duplicate tabs are never closed"
+    },
+    "dedupeExemptPagesHint": {
+        "message": "une entrée par site, comparée depuis le début de l'adresse. youtube.com couvre toutes les pages YouTube ; youtube.com/watch ne couvre que les pages de lecture. plus vous en tapez, plus c'est précis.",
+        "description": "A hint to explain how site entries are matched, displayed on hover over the never close duplicates label"
+    },
+    "dedupeExemptPagesInputPlaceholder": {
+        "message": "youtube.com",
+        "description": "Placeholder text for the input box to enter sites where duplicate tabs are never closed"
+    },
     "linkCopiedToClipboardError": {
         "message": "erreur de copie dans le presse-papiers/partage",
         "description": "A message to popover the share button when the link for sharing fails to be copied to the clipboard"
@@ -285,18 +297,8 @@
         }
     },
     "closeDuplicateHint": {
-        "message": "si vous naviguez de \"$1\" à \"$2\" dans un onglet, et que \"$2\" était déjà ouvert dans un autre, l'onglet \"$1\" serait fermé",
-        "description": "A hint to explain the close duplicate feature to the user, displayed on hover over the close duplicate label",
-        "placeholders": {
-            "website_b": {
-                "content": "$2",
-                "example": "xyz.com"
-            },
-            "website_a": {
-                "content": "$1",
-                "example": "abc.com"
-            }
-        }
+        "message": "lorsque vous naviguez vers une page déjà ouverte, le nouvel onglet est fermé et l'onglet existant prend sa place : vous restez exactement là où vous étiez",
+        "description": "A hint to explain the close duplicate feature to the user, displayed on hover over the close duplicate label"
     },
     "tipButtonText": {
         "message": "$HEART_EMOJI$ donner un conseil à l'auteur",
@@ -362,6 +364,104 @@
         "placeholders": {
             "app_name": {
                 "content": "prune"
+            }
+        }
+    },
+    "recentlyPrunedTitle": {
+        "message": "récemment élagués",
+        "description": "Title of the popup block that lists the tabs prune closed or moved on its own, with a way to undo each of them"
+    },
+    "recentlyPrunedUndoLast": {
+        "message": "annuler la dernière",
+        "description": "Text for the primary button that restores the most recently pruned tab"
+    },
+    "recentlyPrunedUndoLastLabel": {
+        "message": "annuler la dernière action, restaurer $TITLE$",
+        "description": "Accessible name for the undo last button, which names the page it will restore",
+        "placeholders": {
+            "title": {
+                "content": "$1",
+                "example": "example.com"
+            }
+        }
+    },
+    "recentlyPrunedClear": {
+        "message": "effacer",
+        "description": "Text for the low emphasis button that empties the list of recently pruned tabs"
+    },
+    "recentlyPrunedClosed": {
+        "message": "fermé",
+        "description": "Describes that prune closed this tab"
+    },
+    "recentlyPrunedGrouped": {
+        "message": "déplacé vers $GROUP_NAME$",
+        "description": "Describes that prune moved this tab into the tab group with the given name",
+        "placeholders": {
+            "group_name": {
+                "content": "$1",
+                "example": "🕒 old tabs"
+            }
+        }
+    },
+    "recentlyPrunedReopen": {
+        "message": "rouvrir",
+        "description": "Text for the button on a recently closed tab that reopens it"
+    },
+    "recentlyPrunedReopenLabel": {
+        "message": "rouvrir $TITLE$",
+        "description": "Accessible name for the reopen button, which names the page it will reopen",
+        "placeholders": {
+            "title": {
+                "content": "$1",
+                "example": "example.com"
+            }
+        }
+    },
+    "recentlyPrunedUngroup": {
+        "message": "sortir du groupe",
+        "description": "Text for the button on a recently grouped tab that takes it back out of the group"
+    },
+    "recentlyPrunedUngroupLabel": {
+        "message": "sortir $TITLE$ du groupe",
+        "description": "Accessible name for the un-group button, which names the page it will take out of the group",
+        "placeholders": {
+            "title": {
+                "content": "$1",
+                "example": "example.com"
+            }
+        }
+    },
+    "recentlyPrunedJustNow": {
+        "message": "à l'instant",
+        "description": "Relative time for an action that happened less than a minute ago"
+    },
+    "recentlyPrunedMinutesAgo": {
+        "message": "il y a $MINUTES$ min",
+        "description": "Relative time for an action that happened the given number of minutes ago",
+        "placeholders": {
+            "minutes": {
+                "content": "$1",
+                "example": "2"
+            }
+        }
+    },
+    "recentlyPrunedHoursAgo": {
+        "message": "il y a $HOURS$ h",
+        "description": "Relative time for an action that happened the given number of hours ago",
+        "placeholders": {
+            "hours": {
+                "content": "$1",
+                "example": "3"
+            }
+        }
+    },
+    "recentlyPrunedDaysAgo": {
+        "message": "il y a $DAYS$ j",
+        "description": "Relative time for an action that happened the given number of days ago",
+        "placeholders": {
+            "days": {
+                "content": "$1",
+                "example": "5"
             }
         }
     }

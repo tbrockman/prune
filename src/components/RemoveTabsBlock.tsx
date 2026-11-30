@@ -47,7 +47,7 @@ export function RemoveTabsBlock() {
 						InputProps={{
 							inputProps: {
 								max: 1024,
-								min: 0,
+								min: 1,
 							},
 						}}
 					/>

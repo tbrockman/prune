@@ -1,0 +1,112 @@
+.recently-pruned {
+	/* width: 0 + min-width lets the block fill the popup without letting a long
+	   page title widen it: it contributes no intrinsic width of its own, so its
+	   rows truncate instead of stretching the popup. */
+	box-sizing: border-box;
+	width: 0;
+	min-width: calc(100% - 64px);
+	margin: 0 32px 16px;
+	padding: 12px 16px;
+	overflow: hidden;
+	background-color: white;
+	border: 2px solid;
+	box-shadow: -8px 8px 0 0 #000;
+}
+
+.recently-pruned-header {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+	min-width: 0;
+	margin-bottom: 4px;
+}
+
+.recently-pruned-title {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	font-size: 1.25rem !important;
+	font-weight: 600 !important;
+}
+
+.recently-pruned-undo.MuiButton-root {
+	flex: 0 0 auto;
+	padding: 2px 12px;
+}
+
+.recently-pruned-clear.MuiButton-root,
+.recently-pruned-restore.MuiButton-root {
+	flex: 0 0 auto;
+	min-width: 0;
+	padding: 2px 6px;
+	color: #330e62;
+	text-decoration: underline;
+}
+
+.recently-pruned-clear.MuiButton-root.Mui-disabled,
+.recently-pruned-restore.MuiButton-root.Mui-disabled {
+	color: rgba(0, 0, 0, 0.38);
+	text-decoration: none;
+}
+
+.recently-pruned-list {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.recently-pruned-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+
+.recently-pruned-details {
+	display: flex;
+	flex-direction: column;
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.recently-pruned-page {
+	display: block;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.recently-pruned-meta {
+	display: flex;
+	align-items: baseline;
+	gap: 6px;
+	min-width: 0;
+	color: rgba(0, 0, 0, 0.6);
+	font-size: 0.8rem;
+}
+
+.recently-pruned-age {
+	flex: 0 0 auto;
+}
+
+.recently-pruned-action {
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+@media screen and (max-width: 500px) {
+	.recently-pruned {
+		min-width: 100%;
+		margin: 0 0 16px;
+	}
+}

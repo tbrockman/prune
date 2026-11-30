@@ -66,7 +66,7 @@ export function LRUBlock({ useConfig = _useConfig }) {
 							InputProps={{
 								inputProps: {
 									max: 255,
-									min: 0,
+									min: 1,
 								},
 							}}
 						/>

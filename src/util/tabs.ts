@@ -13,6 +13,7 @@ const createTab = (overrides: Partial<Tab> = {}): Tab => {
         selected: false,
         autoDiscardable: false,
         discarded: false,
+        frozen: false,
         ...overrides,
     };
 }

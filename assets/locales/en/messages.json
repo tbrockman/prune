@@ -27,18 +27,8 @@
         }
     },
     "closeDuplicateHint": {
-        "message": "if you were navigating from \"$1\" to \"$2\" in one tab, and \"$2\" was already open in another, the \"$1\" tab would be closed",
-        "description": "A hint to explain the close duplicate feature to the user, displayed on hover over the close duplicate label",
-        "placeholders": {
-            "website_a": {
-                "content": "$1",
-                "example": "abc.com"
-            },
-            "website_b": {
-                "content": "$2",
-                "example": "xyz.com"
-            }
-        }
+        "message": "when you navigate to a page you already have open, the new tab is closed and the existing tab is moved into its place, so you stay exactly where you were",
+        "description": "A hint to explain the close duplicate feature to the user, displayed on hover over the close duplicate label"
     },
     "deduplicateAcrossContainersLabel": {
         "message": "deduplicate across firefox containers $CONTAINER_EMOJI$",
@@ -172,6 +162,104 @@
         "message": "close",
         "description": "Value of a select option to choose to close least recently used tabs"
     },
+    "recentlyPrunedTitle": {
+        "message": "recently pruned",
+        "description": "Title of the popup block that lists the tabs prune closed or moved on its own, with a way to undo each of them"
+    },
+    "recentlyPrunedUndoLast": {
+        "message": "undo last",
+        "description": "Text for the primary button that restores the most recently pruned tab"
+    },
+    "recentlyPrunedUndoLastLabel": {
+        "message": "undo last, restore $TITLE$",
+        "description": "Accessible name for the undo last button, which names the page it will restore",
+        "placeholders": {
+            "title": {
+                "content": "$1",
+                "example": "example.com"
+            }
+        }
+    },
+    "recentlyPrunedClear": {
+        "message": "clear",
+        "description": "Text for the low emphasis button that empties the list of recently pruned tabs"
+    },
+    "recentlyPrunedClosed": {
+        "message": "closed",
+        "description": "Describes that prune closed this tab"
+    },
+    "recentlyPrunedGrouped": {
+        "message": "moved to $GROUP_NAME$",
+        "description": "Describes that prune moved this tab into the tab group with the given name",
+        "placeholders": {
+            "group_name": {
+                "content": "$1",
+                "example": "🕒 old tabs"
+            }
+        }
+    },
+    "recentlyPrunedReopen": {
+        "message": "reopen",
+        "description": "Text for the button on a recently closed tab that reopens it"
+    },
+    "recentlyPrunedReopenLabel": {
+        "message": "reopen $TITLE$",
+        "description": "Accessible name for the reopen button, which names the page it will reopen",
+        "placeholders": {
+            "title": {
+                "content": "$1",
+                "example": "example.com"
+            }
+        }
+    },
+    "recentlyPrunedUngroup": {
+        "message": "un-group",
+        "description": "Text for the button on a recently grouped tab that takes it back out of the group"
+    },
+    "recentlyPrunedUngroupLabel": {
+        "message": "un-group $TITLE$",
+        "description": "Accessible name for the un-group button, which names the page it will take out of the group",
+        "placeholders": {
+            "title": {
+                "content": "$1",
+                "example": "example.com"
+            }
+        }
+    },
+    "recentlyPrunedJustNow": {
+        "message": "just now",
+        "description": "Relative time for an action that happened less than a minute ago"
+    },
+    "recentlyPrunedMinutesAgo": {
+        "message": "$MINUTES$ min ago",
+        "description": "Relative time for an action that happened the given number of minutes ago",
+        "placeholders": {
+            "minutes": {
+                "content": "$1",
+                "example": "2"
+            }
+        }
+    },
+    "recentlyPrunedHoursAgo": {
+        "message": "$HOURS$ hr ago",
+        "description": "Relative time for an action that happened the given number of hours ago",
+        "placeholders": {
+            "hours": {
+                "content": "$1",
+                "example": "3"
+            }
+        }
+    },
+    "recentlyPrunedDaysAgo": {
+        "message": "$DAYS$ d ago",
+        "description": "Relative time for an action that happened the given number of days ago",
+        "placeholders": {
+            "days": {
+                "content": "$1",
+                "example": "5"
+            }
+        }
+    },
     "bookmarkLabel": {
         "message": "bookmark closed tabs under",
         "description": "Visible label displayed next to a checkbox to enable/disable the bookmark feature, with a box to its other side to enter the name of the folder"
@@ -297,6 +385,18 @@
     "exemptPagesInputPlaceholder": {
         "message": "keep pages safe ↩",
         "description": "Placeholder text for the input box to enter URLs to exempt from the tab pruning"
+    },
+    "dedupeExemptPagesLabel": {
+        "message": "never close duplicates on these sites",
+        "description": "Visible label displayed above a box to enter a list of sites where duplicate tabs are never closed"
+    },
+    "dedupeExemptPagesHint": {
+        "message": "one entry per site, matched from the start of the address. youtube.com covers every YouTube page; youtube.com/watch covers only watch pages. the more you type, the narrower it gets.",
+        "description": "A hint to explain how site entries are matched, displayed on hover over the never close duplicates label"
+    },
+    "dedupeExemptPagesInputPlaceholder": {
+        "message": "youtube.com",
+        "description": "Placeholder text for the input box to enter sites where duplicate tabs are never closed"
     },
     "productivityModeLabel": {
         "message": "turn on productivity mode $ROCKET_EMOJI$",

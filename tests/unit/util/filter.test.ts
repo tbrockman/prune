@@ -98,6 +98,36 @@ describe('filter utils', () => {
 			const result = getMatchingFilters(url, filters);
 			assert.equal(result.length, 0);
 		})
+
+		describe('user-typed site patterns', () => {
+			it('matches a bare site against every page on it', () => {
+				const url = new URL('https://www.youtube.com/watch?v=abc');
+				const result = getMatchingFilters(url, ['youtube.com']);
+				assert.deepEqual(result, ['youtube.com']);
+			});
+
+			it('narrows as the pattern gets longer', () => {
+				const url = new URL('https://www.youtube.com/watch?v=abc');
+				assert.deepEqual(getMatchingFilters(url, ['youtube.com/watch']), ['youtube.com/watch']);
+				assert.deepEqual(getMatchingFilters(url, ['youtube.com/watch?v=xyz']), []);
+			});
+
+			it('does not match a different subdomain', () => {
+				const url = new URL('https://www.youtube.com/x');
+				assert.deepEqual(getMatchingFilters(url, ['m.youtube.com']), []);
+			});
+
+			it('accepts a protocol prefix', () => {
+				const url = new URL('https://youtube.com/x');
+				assert.deepEqual(getMatchingFilters(url, ['https://youtube.com']), ['https://youtube.com']);
+			});
+
+			it('treats an unparsable pattern as a non-match instead of throwing', () => {
+				const url = new URL('https://youtube.com/x');
+				assert.deepEqual(getMatchingFilters(url, ['(']), []);
+				assert.deepEqual(getMatchingFilters(url, ['*youtube']), []);
+			});
+		});
 	});
 
 	describe('getExemptFilters', () => {

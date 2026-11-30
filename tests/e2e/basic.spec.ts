@@ -25,7 +25,7 @@ test('popup page renders', async ({ page, extensionId }) => {
 //   expect(context.pages().length).toBe(1)
 // })
 
-test('focuses original tab, and removes duplicate', async ({ context, page, extensionId }) => {
+test('focuses original tab, and removes duplicate', async ({ context, page }) => {
   await page.goto('https://google.com')
   const secondPage = await context.newPage()
   try {

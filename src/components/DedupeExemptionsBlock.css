@@ -1,0 +1,9 @@
+/**
+ * The list has no parent switch, so there is no FormControlLabel to give the
+ * label row its height and indent. These two values reproduce exactly what that
+ * row gives the blocks above and below: 9px of breathing room above and below a
+ * 24px line, and the label text starting where the other labels start.
+ */
+.dedupe-exemptions-label {
+    padding: 9px 0 9px 2.5rem;
+}

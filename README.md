@@ -12,8 +12,9 @@ A small [Plasmo](https://docs.plasmo.com/)-based brower extension to help you ma
 > Some features may not be available due to varying support of extension APIs across browsers
 
 - Prevents opening duplicate tabs, `prune` will focus the original for you if you already have it opened.
-- Removes old tabs, `prune` can remove any tabs which haven't been looked at for more than `X` days.
-- Groups stale tabs, `prune` will move aging tabs into a collapsed tab group named `🕒 old tabs` after `Y` days. -- credit to [@jlo](https://github.com/jeffreyolio) for the prompt to investigate using the tab groups API
+- Removes old tabs, `prune` only closes a tab when you haven't _used_ it (focused it, or loaded a page in it) for more than `X` days. The tabs you are using are never touched: the active tab, pinned tabs, tabs playing audio, and tabs you just visited all stay put.
+- Groups stale tabs, `prune` moves tabs you haven't used in `Y` days into a collapsed tab group named `🕒 old tabs`, under the same rule, so a tab you are actually working in stays where it is. -- credit to [@jlo](https://github.com/jeffreyolio) for the prompt to investigate using the tab groups API
+- Undoes its own work, every tab `prune` closes or moves is listed under `recently pruned` in the popup, newest first, one click away from being reopened or taken back out of its group.
 - Limits number of visible tabs, `prune` can automatically group/remove least recently used tabs if you reach your pre-defined limit
 - Bookmarks tabs before removing, `prune` can bookmark any tabs it would've closed, keeping them around a bit longer. -- suggested by [@valyagolev](https://github.com/valyagolev)
 - Tips! Help support `prune`'s developer

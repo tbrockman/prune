@@ -1,146 +1,86 @@
-import { config, Features, type PruneConfig } from '~util/config';
+import { config, Features } from '~util/config';
 import { SyncStorageKeys } from '~enums';
-import TabBookmarker from '~tab/bookmarker';
 import TabDeduplicator from '~tab/deduplicator';
-import TabGrouper from '~tab/grouper';
-import TabPruner from '~tab/pruner';
-import TabTracker from '~tab/tracker';
-import { getSuspendPageRedirectUrl, tabExemptionsApply } from '~tab/util';
-import { getSyncStorage, localStorage, syncStorage, type SyncKeyValues } from '~util/storage';
+import { recordTabVisit } from '~tab/ledger';
+import { findManagedGroupIds } from '~tab/sweep';
+import { buildUrlMatcher, getSuspendPageRedirectUrl, tabExemptionsApply } from '~tab/util';
+import { getSyncStorage } from '~util/storage';
 
-type TabUpdatedHandlerArgs = {
-	tracker: TabTracker;
-	grouper: TabGrouper;
-	pruner: TabPruner;
-	deduplicator: TabDeduplicator;
-	options: SyncKeyValues;
-	config: PruneConfig;
-};
-
+/**
+ * A tab loaded or navigated.
+ *
+ * This used to construct a tracker, rewrite the whole URL keyed map, and run the
+ * visible-tab limit sweep on every navigation. All of that now lives in the
+ * one-minute age check; what is left here is the work that genuinely belongs to
+ * a navigation: record that the user used the tab, apply productivity mode, and
+ * deduplicate.
+ */
 export const createListener = (tabLock: Set<number>) => {
-	return async (_: number, updatedInfo: chrome.tabs.TabChangeInfo, tab: chrome.tabs.Tab) => {
-		console.debug('tab updated', updatedInfo, tab);
-		const options = await getSyncStorage();
+	return async (
+		_tabId: number,
+		changeInfo: { status?: string; url?: string },
+		tab: chrome.tabs.Tab,
+	) => {
+		try {
+			const hasUrlChange = typeof changeInfo.url === 'string' && changeInfo.url.length > 0;
+			const completed = changeInfo.status === 'complete';
 
-		// TODO: this method should probably just be initialization, handler should contain any logic
-		// TODO: handle when updatedInfo is tab being ungrouped
-		if (updatedInfo.status == 'complete' || (updatedInfo.status && updatedInfo.url)) {
+			if (!completed && !hasUrlChange) return;
+			if (tab?.id === undefined) return;
+
+			// A completed load in the tab the user is looking at is a use.
+			if (completed && tab.active) {
+				await recordTabVisit(tab);
+			}
+
+			const options = await getSyncStorage();
 
 			if (tabExemptionsApply(options, tab)) {
-				console.debug('exempt page', tab.url);
 				return;
 			}
 
-			if (options[SyncStorageKeys.PRODUCTIVITY_MODE_ENABLED]) {
-				const url = getSuspendPageRedirectUrl(tab,
+			if (options[SyncStorageKeys.PRODUCTIVITY_MODE_ENABLED] && tab.url) {
+				const url = getSuspendPageRedirectUrl(
+					tab,
 					options[SyncStorageKeys.PRODUCTIVITY_SUSPEND_DOMAINS],
-					options[SyncStorageKeys.PRODUCTIVITY_SUSPEND_EXEMPTIONS])
+					options[SyncStorageKeys.PRODUCTIVITY_SUSPEND_EXEMPTIONS],
+				);
 
 				if (url) {
-					chrome.tabs.update(tab.id, { url })
+					chrome.tabs.update(tab.id, { url });
 					return;
 				}
 			}
 
-			// TODO: dependency injection?
-			const tracker = new TabTracker({ storage: options[SyncStorageKeys.USE_SYNC_STORAGE] ? syncStorage : localStorage });
-			const grouper = new TabGrouper(config.featureSupported(Features.TabGroups));
-			const bookmarker = new TabBookmarker(
-				options[SyncStorageKeys.AUTO_PRUNE_BOOKMARK_NAME],
-				options[SyncStorageKeys.AUTO_PRUNE_BOOKMARK] && config.featureSupported(Features.Bookmarks),
+			if (!options[SyncStorageKeys.AUTO_DEDUPLICATE]) return;
+
+			const openTabs = await chrome.tabs.query({});
+
+			// The age sweep parks stale tabs in a collapsed group, so dedupe has
+			// to know which group that is: a survivor parked in it must come back
+			// out before it can be moved into view.
+			const managedGroupIds = await findManagedGroupIds(
+				options[SyncStorageKeys.AUTO_GROUP_NAME],
+				{
+					tabGroups: config.featureSupported(Features.TabGroups),
+					bookmarks: config.featureSupported(Features.Bookmarks),
+				},
 			);
-			const pruner = new TabPruner(bookmarker);
+
 			const deduplicator = new TabDeduplicator(
 				tabLock,
 				config.featureSupported(Features.TabHighlighting),
 				options[SyncStorageKeys.AUTO_DEDUPLICATE_CLOSE],
 				options[SyncStorageKeys.DEDUPLICATE_ACROSS_CONTAINERS],
-			);
-			const handler = new TabUpdatedHandler({
-				tracker,
-				grouper,
-				pruner,
-				deduplicator,
-				options,
-				config
-			});
-			await handler.execute(tab);
-		}
-	}
-}
-
-export class TabUpdatedHandler {
-	tracker: TabTracker;
-	grouper: TabGrouper;
-	pruner: TabPruner;
-	deduplicator: TabDeduplicator;
-	options: SyncKeyValues;
-	config: PruneConfig;
-
-	constructor({
-		tracker,
-		grouper,
-		pruner,
-		deduplicator,
-		options,
-		config
-	}: TabUpdatedHandlerArgs) {
-		this.tracker = tracker;
-		this.grouper = grouper;
-		this.pruner = pruner;
-		this.deduplicator = deduplicator;
-		this.options = options;
-		this.config = config;
-	}
-
-	async execute(tab: chrome.tabs.Tab) {
-		let openTabs = await chrome.tabs.query({});
-		let deduplicated = false;
-
-		if (this.options[SyncStorageKeys.AUTO_DEDUPLICATE]) {
-			deduplicated = await this.deduplicator.deduplicateTab(
-				tab,
-				openTabs,
-			);
-			openTabs = deduplicated
-				? openTabs.filter((t) => t.id != tab.id)
-				: openTabs;
-		}
-
-		await this.tracker.init(openTabs);
-
-		if (deduplicated) return;
-
-		// only track active tabs on update (i.e, if we change pages, not just if we reload a session) 
-		if (tab.active) {
-			await this.tracker.track(tab);
-		}
-
-		if (this.options[SyncStorageKeys.TAB_LRU_ENABLED]) {
-			const group = {
-				title: this.options[SyncStorageKeys.AUTO_GROUP_NAME],
-				color: 'yellow',
-				collapsed: true,
-			};
-			console.debug('open tabs to filter: ', openTabs);
-			openTabs = openTabs.filter((tab) => tab.groupId === -1);
-			console.debug('open tabs post-filter:', openTabs);
-			const size = this.options[SyncStorageKeys.TAB_LRU_SIZE];
-			const [open, hidden] = this.tracker.limitNumberOfVisibleTabs(
-				openTabs,
-				size,
+				{
+					isExempt: buildUrlMatcher(options[SyncStorageKeys.DEDUPE_EXEMPT_PAGES]),
+					managedGroupIds,
+				},
 			);
 
-			if (
-				this.options[SyncStorageKeys.TAB_LRU_DESTINATION] === 'close' ||
-				!this.config.featureSupported(Features.TabGroups)
-			) {
-				await this.pruner.pruneTabs(hidden);
-			} else if (
-				this.options[SyncStorageKeys.TAB_LRU_DESTINATION] === 'group'
-			) {
-				await this.grouper.groupTabs(hidden, group);
-			}
+			await deduplicator.deduplicateTab(tab, openTabs);
+		} catch (error) {
+			console.error('unable to handle a tab update', error);
 		}
-	}
-}
+	};
+};

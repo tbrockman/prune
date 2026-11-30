@@ -1,46 +1,41 @@
-import { config, Features } from "~util/config";
-import { SyncStorageKeys } from "~enums";
-import TabBookmarker from "~tab/bookmarker";
-import TabGrouper from "~tab/grouper";
-import TabPruner from "~tab/pruner";
-import TabTracker from "~tab/tracker";
-import { getSyncStorage, localStorage, syncStorage } from "~util/storage";
-import { TabAgeAlarmListener } from "./tab-age-alarm";
+import { recordTabVisits } from '~tab/ledger';
+import { runInstallSweep } from './lifecycle';
 
+/** The key the old url-keyed tracker wrote to. It has no meaning any more. */
+const LEGACY_TRACKER_KEY = 'tabs';
+
+/**
+ * Install / update.
+ *
+ * The old version cleared chrome.storage.local wholesale on a major upgrade,
+ * which also wipes settings and (now) the undo log. Only the obsolete tracker
+ * key is removed.
+ */
 export const createListener = () => {
-    return async (details: any) => {
-        if (details.reason == 'update') {
-            const version = chrome.runtime.getManifest().version;
-            let split = version.split('.');
-            const major = parseInt(split[0]);
-            split = details.previousVersion.split('.');
-            const prevMajor = parseInt(split[0]);
+	return async (details: chrome.runtime.InstalledDetails) => {
+		try {
+			if (details?.reason === 'update' || details?.reason === 'install') {
+				for (const area of ['local', 'sync'] as chrome.storage.AreaName[]) {
+					try {
+						await chrome.storage[area].remove(LEGACY_TRACKER_KEY);
+					} catch (error) {
+						console.debug('unable to clear the legacy tracker from', area, error);
+					}
+				}
+			}
 
-            console.debug(
-                'Updated from ' + details.previousVersion + ' to ' + version + '!',
-            );
+			// Every tab that is open right now is simply "seen now", so a session
+			// restore is never mistaken for a pile of abandoned tabs.
+			try {
+				const tabs = await chrome.tabs.query({});
+				await recordTabVisits(tabs);
+			} catch (error) {
+				console.debug('unable to seed the tab ledger', error);
+			}
 
-            if (major >= 3 && major > prevMajor) {
-                await chrome.storage.local.clear();
-            }
-        }
-
-        const options = await getSyncStorage();
-        const tracker = new TabTracker({ storage: options[SyncStorageKeys.USE_SYNC_STORAGE] ? syncStorage : localStorage });
-        const grouper = new TabGrouper(config.featureSupported(Features.TabGroups));
-        const bookmarker = new TabBookmarker(
-            options[SyncStorageKeys.AUTO_PRUNE_BOOKMARK_NAME],
-            options[SyncStorageKeys.AUTO_PRUNE_BOOKMARK] && config.featureSupported(Features.Bookmarks),
-        );
-        const pruner = new TabPruner(bookmarker);
-        // Run our initial tab age check alarm to track all open tabs on install/updates
-        const handler = new TabAgeAlarmListener({
-            tracker,
-            grouper,
-            pruner,
-            options,
-            config
-        });
-        await handler.execute();
-    }
-}
+			await runInstallSweep();
+		} catch (error) {
+			console.error('unable to handle an install event', error);
+		}
+	};
+};
