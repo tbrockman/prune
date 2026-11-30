@@ -2,7 +2,8 @@ import { config, Features } from '~util/config';
 import { SyncStorageKeys } from '~enums';
 import TabDeduplicator from '~tab/deduplicator';
 import { recordTabVisit } from '~tab/ledger';
-import { getSuspendPageRedirectUrl, tabExemptionsApply } from '~tab/util';
+import { findManagedGroupIds } from '~tab/sweep';
+import { buildUrlMatcher, getSuspendPageRedirectUrl, tabExemptionsApply } from '~tab/util';
 import { getSyncStorage } from '~util/storage';
 
 /**
@@ -55,12 +56,26 @@ export const createListener = (tabLock: Set<number>) => {
 
 			const openTabs = await chrome.tabs.query({});
 
+			// The age sweep parks stale tabs in a collapsed group, so dedupe has
+			// to know which group that is: a survivor parked in it must come back
+			// out before it can be moved into view.
+			const managedGroupIds = await findManagedGroupIds(
+				options[SyncStorageKeys.AUTO_GROUP_NAME],
+				{
+					tabGroups: config.featureSupported(Features.TabGroups),
+					bookmarks: config.featureSupported(Features.Bookmarks),
+				},
+			);
 
 			const deduplicator = new TabDeduplicator(
 				tabLock,
 				config.featureSupported(Features.TabHighlighting),
 				options[SyncStorageKeys.AUTO_DEDUPLICATE_CLOSE],
 				options[SyncStorageKeys.DEDUPLICATE_ACROSS_CONTAINERS],
+				{
+					isExempt: buildUrlMatcher(options[SyncStorageKeys.DEDUPE_EXEMPT_PAGES]),
+					managedGroupIds,
+				},
 			);
 
 			await deduplicator.deduplicateTab(tab, openTabs);

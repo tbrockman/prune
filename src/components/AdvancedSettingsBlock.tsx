@@ -1,5 +1,6 @@
 import Accordion from '@mui/material/Accordion';
 import { ExemptPagesBlock } from "./ExemptPagesBlock";
+import { DedupeExemptionsBlock } from './DedupeExemptionsBlock';
 import ProductivityBlock from "./ProductivityBlock";
 import { AccordionDetails, AccordionSummary, Typography } from '@mui/material';
 import SettingsIcon from '@mui/icons-material/Settings';
@@ -37,6 +38,7 @@ export function AdvancedSettingsBlock() {
                 </AccordionSummary>
                 <AccordionDetails className='advanced-settings-details'>
                     <ExemptPagesBlock />
+                    <DedupeExemptionsBlock />
                     <ProductivityBlock />
                 </AccordionDetails>
             </Accordion >

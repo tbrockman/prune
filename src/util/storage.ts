@@ -36,6 +36,7 @@ export class SyncKeyValues implements Record<SyncStorageKeys, Values> {
 	[SyncStorageKeys.SHOW_ADVANCED_SETTINGS] = false;
 	[SyncStorageKeys.SKIP_EXEMPT_PAGES] = false;
 	[SyncStorageKeys.EXEMPT_PAGES] = config.exemptions || [];
+	[SyncStorageKeys.DEDUPE_EXEMPT_PAGES] = [];
 	[SyncStorageKeys.DEDUPLICATE_ACROSS_CONTAINERS] = true;
 }
 

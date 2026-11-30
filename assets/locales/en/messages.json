@@ -27,18 +27,8 @@
         }
     },
     "closeDuplicateHint": {
-        "message": "if you were navigating from \"$1\" to \"$2\" in one tab, and \"$2\" was already open in another, the \"$1\" tab would be closed",
-        "description": "A hint to explain the close duplicate feature to the user, displayed on hover over the close duplicate label",
-        "placeholders": {
-            "website_a": {
-                "content": "$1",
-                "example": "abc.com"
-            },
-            "website_b": {
-                "content": "$2",
-                "example": "xyz.com"
-            }
-        }
+        "message": "when you navigate to a page you already have open, the new tab is closed and the existing tab is moved into its place, so you stay exactly where you were",
+        "description": "A hint to explain the close duplicate feature to the user, displayed on hover over the close duplicate label"
     },
     "deduplicateAcrossContainersLabel": {
         "message": "deduplicate across firefox containers $CONTAINER_EMOJI$",
@@ -395,6 +385,18 @@
     "exemptPagesInputPlaceholder": {
         "message": "keep pages safe ↩",
         "description": "Placeholder text for the input box to enter URLs to exempt from the tab pruning"
+    },
+    "dedupeExemptPagesLabel": {
+        "message": "never close duplicates on these sites",
+        "description": "Visible label displayed above a box to enter a list of sites where duplicate tabs are never closed"
+    },
+    "dedupeExemptPagesHint": {
+        "message": "one entry per site, matched from the start of the address. youtube.com covers every YouTube page; youtube.com/watch covers only watch pages. the more you type, the narrower it gets.",
+        "description": "A hint to explain how site entries are matched, displayed on hover over the never close duplicates label"
+    },
+    "dedupeExemptPagesInputPlaceholder": {
+        "message": "youtube.com",
+        "description": "Placeholder text for the input box to enter sites where duplicate tabs are never closed"
     },
     "productivityModeLabel": {
         "message": "turn on productivity mode $ROCKET_EMOJI$",

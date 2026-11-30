@@ -19,9 +19,14 @@ export function getMatchingFilters(url: URL, filters: string[]): string[] {
 			}
 		}
 
-		// If no match, try matching with regex
-		const regex = new RegExp(`^${f}`);
-		return url.toString().match(regex);
+		// A user-typed entry is not necessarily a valid regex; an unparsable one
+		// simply never matches.
+		try {
+			const regex = new RegExp(`^${f}`);
+			return Boolean(url.toString().match(regex));
+		} catch (e) {
+			return false;
+		}
 	})
 }
 
