@@ -1,66 +1,39 @@
 import { SyncStorageKeys } from '~enums';
-import TabTracker from '~tab/tracker';
+import { recordTabVisit } from '~tab/ledger';
 import { getSuspendPageRedirectUrl, tabExemptionsApply } from '~tab/util';
-import { getSyncStorage, localStorage, syncStorage } from '~util/storage';
+import { getSyncStorage } from '~util/storage';
 
-type TabFocusedListenerArgs = {
-	tracker: TabTracker;
-	options: any;
-};
-
+/**
+ * A tab came into focus. Record it first — that is the whole point of this
+ * listener now — and only then consider productivity mode.
+ */
 export const createListener = () => {
-	return async (activeInfo) => {
-		console.debug('tab activated listener', activeInfo);
-		const tab = await chrome.tabs.get(activeInfo.tabId);
+	return async (activeInfo: { tabId: number; windowId?: number }) => {
+		try {
+			const tab = await chrome.tabs.get(activeInfo.tabId);
+			if (!tab) return;
 
-		const options = await getSyncStorage();
+			await recordTabVisit(tab);
 
-		if (tabExemptionsApply(options, tab)) {
-			console.debug('exempt page', tab.url);
-			return;
-		}
+			const options = await getSyncStorage();
 
-		if (options[SyncStorageKeys.PRODUCTIVITY_MODE_ENABLED] && tab.url) {
-			const url = getSuspendPageRedirectUrl(tab,
-				options[SyncStorageKeys.PRODUCTIVITY_SUSPEND_DOMAINS],
-				options[SyncStorageKeys.PRODUCTIVITY_SUSPEND_EXEMPTIONS])
-
-			if (url) {
-				chrome.tabs.update(tab.id, { url })
+			if (tabExemptionsApply(options, tab)) {
 				return;
 			}
+
+			if (options[SyncStorageKeys.PRODUCTIVITY_MODE_ENABLED] && tab.url) {
+				const url = getSuspendPageRedirectUrl(
+					tab,
+					options[SyncStorageKeys.PRODUCTIVITY_SUSPEND_DOMAINS],
+					options[SyncStorageKeys.PRODUCTIVITY_SUSPEND_EXEMPTIONS],
+				);
+
+				if (url) {
+					chrome.tabs.update(tab.id, { url });
+				}
+			}
+		} catch (error) {
+			console.error('unable to handle a tab focus', error);
 		}
-
-		const tracker = new TabTracker({ storage: options[SyncStorageKeys.USE_SYNC_STORAGE] ? syncStorage : localStorage });
-		const handler = new TabFocusedListener({
-			tracker,
-			options,
-		});
-		await handler.execute(tab);
-	}
-}
-
-export class TabFocusedListener {
-	tracker: TabTracker;
-	options: any;
-
-	constructor({
-		tracker,
-		options,
-	}: TabFocusedListenerArgs) {
-		this.tracker = tracker;
-		this.options = options;
-	}
-
-	async execute(tab: chrome.tabs.Tab) {
-		const openTabs = await chrome.tabs.query({});
-		console.debug('tab focused open tabs: ', openTabs);
-
-		try {
-			await this.tracker.init(openTabs);
-			await this.tracker.track(tab);
-		} catch (e) {
-			console.error('error tracking tab', e);
-		}
-	}
-}
+	};
+};

@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import { FormGroup, Grid, Link, Typography } from '@mui/material';
 import TipForm from '~components/TipForm';
 import { PruneHeader } from '~components/PruneHeader';
+import { RecentlyPruned } from '~components/RecentlyPruned';
 import { DeduplicateBlock } from '~components/DeduplicateBlock';
 import { GroupTabsBlock } from '~components/GroupTabsBlock';
 import { RemoveTabsBlock } from '~components/RemoveTabsBlock';
@@ -45,6 +46,7 @@ export function PopupMain() {
 	return (
 		<Grid width="100%" className='prune-main'>
 			<PruneHeader />
+			<RecentlyPruned />
 			<Typography className="section-title">{optionsTitle}</Typography>
 			<FormGroup ref={ref} className="form-group-section options-form-group">
 				<OptionsSection />

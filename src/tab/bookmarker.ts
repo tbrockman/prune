@@ -10,61 +10,73 @@ class TabBookmarker {
 		this.bookmarkTabs = this.bookmarkTabs.bind(this);
 	}
 
-	async bookmarkTabs(tabs: Tab[]) {
-		if (tabs.length == 0 || !this.enabled) return;
+	async bookmarkTabs(tabs: Tab[]): Promise<chrome.bookmarks.BookmarkTreeNode[]> {
+		if (!this.enabled || !tabs || tabs.length === 0) return [];
 
 		try {
-			console.debug('filtering tabs with existing bookmarks');
+			const folder = await this.findOrCreateFolder();
+			if (!folder?.id) return [];
 
-			const tabPromises = tabs.map(async (tab) => {
-				const exists = await chrome.bookmarks.search({
-					title: tab.title,
-					url: tab.url,
-				});
+			// Read the folder's contents once instead of searching the whole
+			// bookmark tree for every tab in the batch.
+			const existing = await chrome.bookmarks.getChildren(folder.id);
+			const knownUrls = new Set(
+				existing
+					.map((child) => child.url)
+					.filter((url): url is string => typeof url === 'string'),
+			);
 
-				return exists.length == 0 ? tab : null;
-			})
+			const created: chrome.bookmarks.BookmarkTreeNode[] = [];
 
-			const bookmarkedTabs = await Promise.all(tabPromises);
-			tabs = bookmarkedTabs.filter((tab) => tab != null);
+			for (const tab of tabs) {
+				if (!tab.url || knownUrls.has(tab.url)) continue;
 
-			if (tabs.length == 0) return;
-
-			console.debug('searching for existing bookmark folder');
-
-			const bookmarks = await chrome.bookmarks.search({
-				query: this.bookmarkFolderName,
-			});
-
-			let folder: chrome.bookmarks.BookmarkTreeNode;
-
-			console.debug('found bookmarks', bookmarks);
-
-			if (bookmarks.length == 0) {
-				folder = await chrome.bookmarks.create({
-					title: this.bookmarkFolderName,
-				});
-			} else {
-				folder = bookmarks[0];
+				try {
+					const bookmark = await chrome.bookmarks.create({
+						title: tab.title || tab.url,
+						url: tab.url,
+						parentId: folder.id,
+					});
+					created.push(bookmark);
+					knownUrls.add(tab.url);
+				} catch (error) {
+					console.error('unable to bookmark tab', tab.url, error);
+				}
 			}
 
-			console.debug('bookmark folder', folder);
-
-			let promises = tabs.map(async (tab) => {
-				return await chrome.bookmarks.create({
-					title: tab.title,
-					url: tab.url,
-					parentId: folder.id,
-				});
-			});
-			let result = await Promise.all(promises);
-
-			console.debug('bookmark creation result', result);
-
-			return result;
+			return created;
 		} catch (error) {
-			console.error(error);
+			console.error('unable to bookmark tabs', error);
+			return [];
 		}
+	}
+
+	async findOrCreateFolder(): Promise<chrome.bookmarks.BookmarkTreeNode | undefined> {
+		const tree = await chrome.bookmarks.getTree();
+		const existing = this.findFolder(tree, this.bookmarkFolderName);
+		if (existing) return existing;
+
+		return await chrome.bookmarks.create({ title: this.bookmarkFolderName });
+	}
+
+	/**
+	 * Find a folder by title.
+	 *
+	 * chrome.bookmarks.search({ query }) is a substring search over the whole
+	 * tree and happily returns a bookmark rather than a folder, which then acts
+	 * as an invalid parentId. Walking the tree for a node without a url is the
+	 * only reliable way to find a folder.
+	 */
+	findFolder(
+		nodes: chrome.bookmarks.BookmarkTreeNode[],
+		title: string,
+	): chrome.bookmarks.BookmarkTreeNode | undefined {
+		for (const node of nodes ?? []) {
+			if (!node.url && node.title === title) return node;
+			const match = this.findFolder(node.children ?? [], title);
+			if (match) return match;
+		}
+		return undefined;
 	}
 }
 

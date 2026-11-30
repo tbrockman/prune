@@ -8,34 +8,36 @@ import { createListener as createFilterExemptionAlarm } from '~listeners/filter-
 import { createListener as createTabAgeAlarmListener } from '~listeners/tab-age-alarm';
 import { createListener as createTabFocusedListener } from '~listeners/tab-focused';
 import { createListener as createTabUpdatedListener } from '~listeners/tab-updated';
+import { registerLifecycleListeners } from '~listeners/lifecycle';
 
 initLogging();
 
+// In-memory only. A service worker restart clears it, which is why nothing
+// relies on it for correctness: it just keeps one tab from being deduplicated
+// twice in the same tick.
 const tabLock = new Set<number>();
 
-// Executed on app installs, clears storage on major version upgrades > 3
-chrome.runtime.onInstalled.addListener(
-	createExtensionInstalledListener()
-);
-// Ran every minute
+// Every listener has to be registered synchronously at the top level of the
+// worker, or it is silently lost when the worker is restarted.
+const installed = createExtensionInstalledListener();
+const filterExemptionAlarm = createFilterExemptionAlarm();
+const tabAgeAlarm = createTabAgeAlarmListener();
+const tabUpdated = createTabUpdatedListener(tabLock);
+const tabActivated = createTabFocusedListener();
+const command = createCommandListener();
+
+chrome.runtime.onInstalled.addListener(installed);
+
+// Created on every worker start; chrome.alarms.create is idempotent for an
+// existing name, so this keeps the one-minute check alive across restarts.
 chrome.alarms.create(TAB_AGE_ALARM_NAME, { periodInMinutes: 1 });
-// When a filter exemption expires
-chrome.alarms.onAlarm.addListener(
-	createFilterExemptionAlarm()
-)
-// Periodic check for tab age
-chrome.alarms.onAlarm.addListener(
-	createTabAgeAlarmListener()
-);
-// When a new tab is created, or a navigation occurs in an existing tab
-chrome.tabs.onUpdated.addListener(
-	createTabUpdatedListener(tabLock)
-);
-// Whenever a tab comes into focus
-chrome.tabs.onActivated.addListener(
-	createTabFocusedListener()
-);
-// Handling extension commands
-chrome.commands.onCommand.addListener(
-	createCommandListener()
-);
+
+chrome.alarms.onAlarm.addListener(filterExemptionAlarm);
+chrome.alarms.onAlarm.addListener(tabAgeAlarm);
+chrome.tabs.onUpdated.addListener(tabUpdated);
+chrome.tabs.onActivated.addListener(tabActivated);
+chrome.commands.onCommand.addListener(command);
+
+// onCreated, onReplaced, windows.onFocusChanged, runtime.onStartup: the events
+// the old tracker never listened to.
+registerLifecycleListeners();

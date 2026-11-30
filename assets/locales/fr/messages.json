@@ -364,5 +364,103 @@
                 "content": "prune"
             }
         }
+    },
+    "recentlyPrunedTitle": {
+        "message": "récemment élagués",
+        "description": "Title of the popup block that lists the tabs prune closed or moved on its own, with a way to undo each of them"
+    },
+    "recentlyPrunedUndoLast": {
+        "message": "annuler la dernière",
+        "description": "Text for the primary button that restores the most recently pruned tab"
+    },
+    "recentlyPrunedUndoLastLabel": {
+        "message": "annuler la dernière action, restaurer $TITLE$",
+        "description": "Accessible name for the undo last button, which names the page it will restore",
+        "placeholders": {
+            "title": {
+                "content": "$1",
+                "example": "example.com"
+            }
+        }
+    },
+    "recentlyPrunedClear": {
+        "message": "effacer",
+        "description": "Text for the low emphasis button that empties the list of recently pruned tabs"
+    },
+    "recentlyPrunedClosed": {
+        "message": "fermé",
+        "description": "Describes that prune closed this tab"
+    },
+    "recentlyPrunedGrouped": {
+        "message": "déplacé vers $GROUP_NAME$",
+        "description": "Describes that prune moved this tab into the tab group with the given name",
+        "placeholders": {
+            "group_name": {
+                "content": "$1",
+                "example": "🕒 old tabs"
+            }
+        }
+    },
+    "recentlyPrunedReopen": {
+        "message": "rouvrir",
+        "description": "Text for the button on a recently closed tab that reopens it"
+    },
+    "recentlyPrunedReopenLabel": {
+        "message": "rouvrir $TITLE$",
+        "description": "Accessible name for the reopen button, which names the page it will reopen",
+        "placeholders": {
+            "title": {
+                "content": "$1",
+                "example": "example.com"
+            }
+        }
+    },
+    "recentlyPrunedUngroup": {
+        "message": "sortir du groupe",
+        "description": "Text for the button on a recently grouped tab that takes it back out of the group"
+    },
+    "recentlyPrunedUngroupLabel": {
+        "message": "sortir $TITLE$ du groupe",
+        "description": "Accessible name for the un-group button, which names the page it will take out of the group",
+        "placeholders": {
+            "title": {
+                "content": "$1",
+                "example": "example.com"
+            }
+        }
+    },
+    "recentlyPrunedJustNow": {
+        "message": "à l'instant",
+        "description": "Relative time for an action that happened less than a minute ago"
+    },
+    "recentlyPrunedMinutesAgo": {
+        "message": "il y a $MINUTES$ min",
+        "description": "Relative time for an action that happened the given number of minutes ago",
+        "placeholders": {
+            "minutes": {
+                "content": "$1",
+                "example": "2"
+            }
+        }
+    },
+    "recentlyPrunedHoursAgo": {
+        "message": "il y a $HOURS$ h",
+        "description": "Relative time for an action that happened the given number of hours ago",
+        "placeholders": {
+            "hours": {
+                "content": "$1",
+                "example": "3"
+            }
+        }
+    },
+    "recentlyPrunedDaysAgo": {
+        "message": "il y a $DAYS$ j",
+        "description": "Relative time for an action that happened the given number of days ago",
+        "placeholders": {
+            "days": {
+                "content": "$1",
+                "example": "5"
+            }
+        }
     }
 }

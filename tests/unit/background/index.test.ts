@@ -4,6 +4,7 @@ import * as filterExemptMod from '../../../src/listeners/filter-exemption-alarm'
 import * as tabAgeAlarmMod from '../../../src/listeners/tab-age-alarm'
 import * as tabFocusedMod from '../../../src/listeners/tab-focused'
 import * as tabUpdatedMod from '../../../src/listeners/tab-updated'
+import * as lifecycleMod from '../../../src/listeners/lifecycle'
 
 import sinon from 'sinon/pkg/sinon-esm';
 
@@ -19,6 +20,7 @@ describe('background script index', () => {
     let createTabAgeAlarmListener: sinon.SinonStub<typeof tabAgeAlarmMod.createListener>;
     let createTabFocusedListener: sinon.SinonStub<typeof tabFocusedMod.createListener>;
     let createTabUpdatedListener: sinon.SinonStub<typeof tabUpdatedMod.createListener>;
+    let registerLifecycleListeners: sinon.SinonStub<typeof lifecycleMod.registerLifecycleListeners>
     let initLoggingStub: sinon.SinonStub
 
     before(() => {
@@ -33,6 +35,7 @@ describe('background script index', () => {
         createTabAgeAlarmListener = sinon.stub()
         createTabFocusedListener = sinon.stub()
         createTabUpdatedListener = sinon.stub()
+        registerLifecycleListeners = sinon.stub()
         initLoggingStub = sinon.stub()
 
         createTabAgeAlarmListener.returns(async () => { })
@@ -44,6 +47,7 @@ describe('background script index', () => {
             '~listeners/tab-age-alarm': { createListener: createTabAgeAlarmListener },
             '~listeners/tab-focused': { createListener: createTabFocusedListener },
             '~listeners/tab-updated': { createListener: createTabUpdatedListener },
+            '~listeners/lifecycle': { registerLifecycleListeners },
             '~util': { initLogging: initLoggingStub }
         })
     })
@@ -54,5 +58,13 @@ describe('background script index', () => {
         sinon.assert.calledOnce(chrome.tabs.onUpdated.addListener);
         sinon.assert.calledOnce(chrome.runtime.onInstalled.addListener);
         sinon.assert.calledOnce(chrome.tabs.onActivated.addListener);
+    })
+
+    it('should register the tab lifecycle listeners', async () => {
+        sinon.assert.calledOnce(registerLifecycleListeners);
+    })
+
+    it('should run the age check every minute', async () => {
+        sinon.assert.calledWith(chrome.alarms.create, 'check-tab-age', { periodInMinutes: 1 });
     })
 })
