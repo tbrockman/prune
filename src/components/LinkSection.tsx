@@ -70,7 +70,7 @@ export default function LinkSection({ useConfig = _useConfig }) {
         }
     }
 
-    const shareClicked = async (e: any) => {
+    const shareClicked = async () => {
         const data = {
             title: chrome.i18n.getMessage('sharePruneTitle'),
             text: chrome.i18n.getMessage('sharePruneText'),
